@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Scientific Analysis: The Thermal Risks of Nest Boxes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Scientific Blue & Neutral Gray -->
+    <!-- Application Structure Plan: A multi-part interactive document. Part I provides static, detailed text from the source report to establish the scientific foundation. Part II is the core "Interactive Camera Lab," allowing users to manipulate specific camera features (resolution, IR, etc.) and camera count to see their direct impact on power consumption and temperature. Part III presents the detailed solutions from the report. This structure guides the user from understanding the problem scientifically to exploring its causes interactively, and finally to learning the solutions. -->
+    <!-- Visualization & Content Choices: The primary visualization is the "Camera Lab" dashboard. Goal: Explore/Analyze. Method: Custom JS with interactive toggles and a dynamic calculation display. Justification: Directly addresses user feedback for more granular control and transparency over the simulation, connecting specific features and camera counts to wattage and temperature outcomes. Text from the original detailed report is used verbatim to retain scientific rigor. Goal: Inform. Method: HTML/CSS. Justification: Fulfills user's request for the full, detailed document. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        h1, h2, h3, h4 {
+            font-weight: 700;
+        }
+        .report-section {
+            border-left: 4px solid #3b82f6; /* blue-500 */
+            padding-left: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .temp-display {
+            transition: all 0.3s ease-in-out;
+        }
+        .temp-safe { background-color: #22c55e; color: white; }
+        .temp-caution { background-color: #f59e0b; color: white; }
+        .temp-danger { background-color: #ef4444; color: white; }
+        .temp-lethal { background-color: #8b5cf6; color: white; }
+        
+        .toggle-bg:after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: white;
+            border-radius: 9999px;
+            height: 1.25rem;
+            width: 1.25rem;
+            transition: 0.3s;
+        }
+        input:checked + .toggle-bg:after {
+            transform: translateX(100%);
+        }
+        input:checked + .toggle-bg {
+            background-color: #3b82f6;
+        }
+        .btn-group button.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <header class="bg-white shadow-md sticky top-0 z-20">
+        <div class="container mx-auto px-6 py-4">
+            <h1 class="text-2xl md:text-3xl text-slate-900">Biophysical Risks of In-Nestbox Cameras: An Interactive Scientific Analysis</h1>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-6">
+        <div class="max-w-4xl mx-auto">
+
+            <section class="report-section">
+                <h2 class="text-2xl mb-4">Abstract</h2>
+                <p class="mb-4 text-base leading-relaxed">This report provides a comprehensive scientific analysis of the potential biophysical risks faced by a mother squirrel and her offspring, particularly newborn infants, housed within a nest box equipped with live-streaming cameras. Based on observational reports of infant squirrels exhibiting severe heat distress, this analysis evaluates the root cause from three primary aspects: (1) the alteration of the thermal environment within the nest box by the camera system, (2) the potential effects of electromagnetic fields (EMF), and (3) alignment with ethical norms for wildlife observation. The analysis definitively shows that the camera system, especially its infrared (IR) illumination feature, imposes a substantial thermal load on the nest box interior. The wooden box, being a high insulator, becomes a "heat trap." Factoring in solar gain and camera heat, it is concluded that the internal temperature is highly likely to rise to a critically dangerous level of **over 40°C (104°F)**.</p>
+            </section>
+
+            <section class="report-section">
+                <h2 class="text-2xl mb-4">Part I: The Scientific Background of Overheating</h2>
+                <h3 class="text-xl mb-3">1.1. Why Summer is a Season of Peril: Biological Vulnerability</h3>
+                <p class="mb-4 text-base leading-relaxed">Eastern Gray Squirrels typically have their second litter of the year between July and August, the peak of summer heat. Newborn squirrels are **altricial**, meaning they are born helpless, hairless, blind, and unable to thermoregulate. They are entirely at the mercy of the nest's microclimate for 6-7 weeks.</p>
+                <h3 class="text-xl mb-3">1.2. The Science of a Deadly Microclimate: Physics and Physiology</h3>
+                <p class="mb-2 text-base leading-relaxed">A poorly designed nest box creates a lethal microclimate through a combination of external solar heating and internal metabolic heat.</p>
+                <p class="mb-2 text-base leading-relaxed"><strong>The Physics:</strong> A nest box absorbs solar radiation, trapping it as heat. Studies have demonstrated that the interior can become **5°C to 10°C (a rise of 9°F to 18°F)** hotter than the ambient air.</p>
+                <p class="mb-4 text-base leading-relaxed"><strong>The Physiology:</strong> This external heating is compounded by the animals' own body heat. A lactating mother and her litter generate significant metabolic heat. According to the **"Heat Dissipation Limit Hypothesis,"** if the mother's own body temperature reaches a dangerous level, her self-preservation instinct will override her maternal one, triggering nest abandonment.</p>
+            </section>
+
+            <section id="interactive-sim" class="report-section">
+                <h2 class="text-2xl mb-4">Part II: Interactive Analysis of Amplifying Factors - The Camera Lab</h2>
+                <p class="mb-6 text-base leading-relaxed">Here, you can simulate how camera count and various features affect the thermal environment of the nest box. Adjust the settings to see the impact on total power consumption and the predicted internal temperature.</p>
+
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        
+                        <div class="space-y-6">
+                            <h3 class="text-xl font-bold border-b pb-2">Control Panel</h3>
+                            
+                            <div>
+                                <label for="ambient-temp" class="block font-bold text-lg mb-2">1. Ambient Temperature</label>
+                                <input type="range" id="ambient-temp" min="20" max="40" value="29" step="0.5" class="w-full">
+                                <div class="text-center text-lg font-semibold"><span id="ambient-temp-value">29.0</span>°C / <span id="ambient-temp-value-f">84.2</span>°F</div>
+                            </div>
+
+                            <div>
+                                <label class="flex items-center justify-between font-bold text-lg">
+                                    <span>2. Solar Gain Effect</span>
+                                    <div class="relative">
+                                        <input type="checkbox" id="solar-gain-toggle" class="sr-only">
+                                        <div class="toggle-bg block bg-gray-200 w-10 h-6 rounded-full"></div>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">3. Number of Cameras</h4>
+                                <div class="btn-group flex rounded-lg border border-slate-300">
+                                    <button data-count="3" class="w-1/2 p-2 text-center font-semibold active">3 Cameras</button>
+                                    <button data-count="4" class="w-1/2 p-2 text-center font-semibold border-l border-slate-300">4 Cameras</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">4. Camera Features (Per Camera)</h4>
+                                <div class="space-y-2">
+                                    <label class="flex items-center justify-between p-2 bg-slate-100 rounded">
+                                        <span>Resolution: 1080p (+1.5W)</span>
+                                        <div class="relative">
+                                            <input type="checkbox" class="camera-feature" data-wattage="1.5" id="feat-1080p" checked>
+                                            <div class="toggle-bg block bg-gray-200 w-10 h-6 rounded-full"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between p-2 bg-slate-100 rounded">
+                                        <span>Resolution: 4K (+3.0W)</span>
+                                        <div class="relative">
+                                            <input type="checkbox" class="camera-feature" data-wattage="3.0" id="feat-4k">
+                                            <div class="toggle-bg block bg-gray-200 w-10 h-6 rounded-full"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between p-2 bg-slate-100 rounded">
+                                        <span>Infrared (IR) Night Vision (+4.0W)</span>
+                                        <div class="relative">
+                                            <input type="checkbox" class="camera-feature" data-wattage="4.0" id="feat-ir">
+                                            <div class="toggle-bg block bg-gray-200 w-10 h-6 rounded-full"></div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center justify-between p-2 bg-slate-100 rounded">
+                                        <span>High Frame Rate (+1.0W)</span>
+                                        <div class="relative">
+                                            <input type="checkbox" class="camera-feature" data-wattage="1.0" id="feat-hfr">
+                                            <div class="toggle-bg block bg-gray-200 w-10 h-6 rounded-full"></div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                             <h3 class="text-xl font-bold border-b pb-2">Analysis Results</h3>
+                             <div class="bg-slate-100 p-4 rounded-lg">
+                                <h4 class="font-bold text-lg mb-2">Total Power Consumption (<span id="camera-count-display">3</span> Cams)</h4>
+                                <p class="text-4xl font-bold text-blue-600"><span id="total-wattage">4.5</span> W</p>
+                                <p class="text-sm text-slate-500">1W = 1 J/s of thermal energy</p>
+                             </div>
+                             <div class="bg-slate-100 p-4 rounded-lg">
+                                <h4 class="font-bold text-lg mb-2">Temperature Calculation</h4>
+                                <div id="temp-breakdown" class="space-y-1">
+                                </div>
+                             </div>
+                             <div class="text-center">
+                                <p class="text-lg font-bold mb-2">Final Predicted Internal Temperature</p>
+                                <div id="internal-temp-display" class="temp-display p-4 rounded-lg text-4xl font-bold">--.- °C / --.- °F</div>
+                                <p id="temp-warning" class="mt-2 text-red-600 font-bold h-6"></p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="report-section">
+                <h2 class="text-2xl mb-4">Part III: Conclusions and Recommendations</h2>
+                <h3 class="text-xl mb-3">3.1. Integrated Risk Assessment</h3>
+                <ul class="list-disc list-inside space-y-2 mb-4 text-base leading-relaxed">
+                    <li>The **thermal risk is "high, quantitative, and the almost certain cause of the observed distress."** The combination of high-performance cameras in a small, insulated wooden nest box creates a dangerous heat trap.</li>
+                    <li>The **EMF risk is "uncertain but non-negligible."** Based on the precautionary principle, chronically exposing vulnerable, developing animals to multiple radiofrequency sources at close range is an unacceptable and unethical risk.</li>
+                    <li>The current setup is **"ethically non-compliant"** with established guidelines for wildlife observation and welfare.</li>
+                </ul>
+                <h3 class="text-xl mb-3">3.2. Recommendations for Ethical and Safe Observation</h3>
+                <p class="mb-2 text-base leading-relaxed">To prioritize the welfare of the animal subjects, the following phased improvement measures should be taken.</p>
+                <ul class="list-disc list-inside space-y-2 text-base leading-relaxed">
+                    <li><strong>Immediate Action: Deactivate Internal Cameras.</strong> Considering the acute distress observed and the dangerously high temperatures supported by calculation, this is the highest priority measure.</li>
+                    <li><strong>Drastic Reduction of Thermal Load:** Replace multiple cameras with a single, low-power camera. Select low-load settings, such as streaming in 720p instead of 4K.</li>
+                    <li>**Externalization of Heat Sources:** Install an external IR illuminator. If possible, utilize a wired connection to eliminate both heat and EMF risks from Wi-Fi.</li>
+                    <li>**Improvement of Heat Dissipation:** Install ventilation ports at the top and bottom of the nest box under expert guidance.</li>
+                    <li>**Ethical Re-evaluation:** Before re-implementing any monitoring system, consult with a wildlife rehabilitation specialist to ensure that animal welfare is the absolute top priority.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ambientTempSlider = document.getElementById('ambient-temp');
+            const ambientTempValue = document.getElementById('ambient-temp-value');
+            const ambientTempValueF = document.getElementById('ambient-temp-value-f');
+            const solarGainToggle = document.getElementById('solar-gain-toggle');
+            const cameraFeatureToggles = document.querySelectorAll('.camera-feature');
+            const totalWattageDisplay = document.getElementById('total-wattage');
+            const internalTempDisplay = document.getElementById('internal-temp-display');
+            const tempWarning = document.getElementById('temp-warning');
+            const tempBreakdown = document.getElementById('temp-breakdown');
+            const feat1080p = document.getElementById('feat-1080p');
+            const feat4k = document.getElementById('feat-4k');
+            const cameraCountButtons = document.querySelectorAll('.btn-group button');
+            const cameraCountDisplay = document.getElementById('camera-count-display');
+
+            let cameraCount = 3;
+
+            function CtoF(celsius) {
+                return (celsius * 9 / 5) + 32;
+            }
+
+            function calculateWattage() {
+                let wattagePerCamera = 0;
+                cameraFeatureToggles.forEach(toggle => {
+                    if (toggle.checked) {
+                        wattagePerCamera += parseFloat(toggle.dataset.wattage);
+                    }
+                });
+                return wattagePerCamera * cameraCount;
+            }
+
+            function updateSimulation() {
+                const ambientC = parseFloat(ambientTempSlider.value);
+                const ambientF = CtoF(ambientC);
+                
+                ambientTempValue.textContent = ambientC.toFixed(1);
+                ambientTempValueF.textContent = ambientF.toFixed(1);
+
+                const totalWattage = calculateWattage();
+                totalWattageDisplay.textContent = totalWattage.toFixed(1);
+                cameraCountDisplay.textContent = cameraCount;
+
+                const P = totalWattage;
+                const A = 0.36; // m^2
+                const h = 8; // W/(m^2·K)
+                const cameraRise = (P > 0) ? (P / (h * A)) : 0;
+                
+                const solarGainRise = solarGainToggle.checked ? 5.0 : 0.0;
+
+                const internalTempC = ambientC + solarGainRise + cameraRise;
+                const internalTempF = CtoF(internalTempC);
+
+                internalTempDisplay.textContent = `${internalTempC.toFixed(1)} °C / ${internalTempF.toFixed(1)} °F`;
+
+                internalTempDisplay.classList.remove('temp-safe', 'temp-caution', 'temp-danger', 'temp-lethal');
+                let warningText = '';
+
+                if (internalTempC >= 42) {
+                    internalTempDisplay.classList.add('temp-lethal');
+                    warningText = 'Lethal Temperature';
+                } else if (internalTempC >= 40) {
+                    internalTempDisplay.classList.add('temp-danger');
+                    warningText = 'Extremely Dangerous';
+                } else if (internalTempC >= 37) {
+                    internalTempDisplay.classList.add('temp-caution');
+                    warningText = 'Heat Stress Warning';
+                } else {
+                    internalTempDisplay.classList.add('temp-safe');
+                }
+                tempWarning.textContent = warningText;
+
+                tempBreakdown.innerHTML = `
+                    <div class="flex justify-between"><span>Ambient Temp:</span> <span>${ambientC.toFixed(1)}°C</span></div>
+                    <div class="flex justify-between"><span>Solar Gain:</span> <span>+${solarGainRise.toFixed(1)}°C</span></div>
+                    <div class="flex justify-between"><span>Camera Heat (ΔT):</span> <span>+${cameraRise.toFixed(1)}°C</span></div>
+                    <hr class="my-1 border-slate-300">
+                    <div class="flex justify-between font-bold text-blue-600"><span>Predicted Total:</span> <span>${internalTempC.toFixed(1)}°C</span></div>
+                `;
+            }
+            
+            ambientTempSlider.addEventListener('input', updateSimulation);
+            solarGainToggle.addEventListener('change', updateSimulation);
+            
+            cameraFeatureToggles.forEach(toggle => {
+                toggle.addEventListener('change', (event) => {
+                    if(event.target.id === 'feat-1080p' && event.target.checked) {
+                        feat4k.checked = false;
+                    }
+                    if(event.target.id === 'feat-4k' && event.target.checked) {
+                        feat1080p.checked = false;
+                    }
+                    updateSimulation();
+                });
+            });
+
+            cameraCountButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    cameraCountButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    cameraCount = parseInt(button.dataset.count);
+                    updateSimulation();
+                });
+            });
+
+            updateSimulation();
+        });
+    </script>
+</body>
+</html>
